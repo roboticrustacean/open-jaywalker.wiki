@@ -1,9 +1,7 @@
 # Open Jaywalker Wiki 
 
-## 🏠 Main Pages
+## 🏠 Main Page
 - [Home](Home)
-- [Pipeline Overview](Pipeline-Overview)
-
 ---
 
 ## 📑 Project Documentation

@@ -18,7 +18,7 @@ The system is designed to eliminate manual asset fixing and replace it with a pr
 
 ## Documentation Sections
 
-- [[Pipeline Overview]]
+- [[Project Plan]]
 - [[Architecture]]
 - [[Standards and Compliance]]
 - [[Skeleton Classification Rules]]

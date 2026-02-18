@@ -181,10 +181,8 @@ Deliverable:
 
 To comply with departmental requirements, the repository will include:
 
-### 7.1 Project Plan
-This document will be available in both the repository and Wiki no later than Week 3.
 
-### 7.2 Issues and Milestones
+### 7.1 Issues and Milestones
 - Milestones defined per development phase
 - Issues categorized using labels such as:
   - analysis

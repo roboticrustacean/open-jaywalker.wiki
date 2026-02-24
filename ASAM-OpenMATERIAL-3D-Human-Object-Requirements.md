@@ -11,6 +11,12 @@ The following hierarchy must be implemented exactly as defined.
 
 Bones with a local transform are indicated in the structure by a **(T)**. This is only an indicator in the documentation and must not be contained in the actual node name.
 
+---
+<img width="402" height="553" alt="humanbone" src="https://github.com/user-attachments/assets/6ffc74bf-ae32-4ab3-b1f8-4ede0929ff6f" />
+
+> _Figure 1 – Human object hierarchy (© ASAM e.V., used for documentation purposes)._
+---
+
 ```
 Grp_Root
 └── Armature_<Name>
@@ -55,16 +61,77 @@ Grp_Root
 
 ---
 
-## 3. Naming Conventions
+## 3. Coordinate System & Bone Orientation
 
-### 3.1 General Rules
+### 3.1 Global Coordinate System
+
+The human object uses a right-handed coordinate system defined as:
+
+- **X-axis** → forward direction
+- **Y-axis** → lateral direction
+- **Z-axis** → upward direction
+
+The default reference pose for the human model is the **A-pose**.
+
+---
+
+### 3.2 Bone Orientation Rules
+
+Each bone follows a consistent local orientation convention (with exceptions for eye, foot and toe bones):
+
+- The **local Y-axis** aligns with the longitudinal direction of the bone (from parent toward child).
+- The **local X-axis** typically points forward relative to the character.
+- The local axes remain consistent regardless of whether the bone extends upward, forward, or laterally.
+
+---
+
+### 3.3 Bone Naming and Transform Definition
+
+A bone’s:
+
+- **Name**
+- **Position**
+- **Orientation**
+
+are defined by the joint location that is closer to the root in the hierarchy.
+---
+###  What “Closer to the Root” Means
+
+When we say that a bone is defined by the joint "closer to the root", this does **not** refer to which end of the bone is physically higher or lower in 3D space.
+
+It refers to the **hierarchical order** of the skeleton.
+
+Starting from `Root` and following the parent → child chain, the first joint we encounter defines the bone.
+---
+
+Example:
+```
+Root  
+└── Hip  
+    └── Upper_Arm_Left  
+        └── Lower_Arm_Left  
+            └── Hand_Left  
+```
+
+When traversing from the root:
+
+- We reach the elbow before the wrist.
+- Therefore, `Lower_Arm_Left` is defined at the **elbow**, not the wrist.
+
+So “closer to the root” means *closer in the hierarchy graph*, not closer in world-space position.
+
+---
+
+## 4. Naming Conventions
+
+### 4.1 General Rules
 
 - Use **PascalCase with underscores**
 - No spaces
 - No special characters
 - Left/right suffix must be `_Left` / `_Right`
 
-### 3.2 Armature Naming
+### 4.2 Armature Naming
 
 ```
 Armature_<CharacterName>
@@ -76,7 +143,7 @@ Example:
 Armature_AdultMale01
 ```
 
-### 3.3 Geometry Containers
+### 4.3 Geometry Containers
 
 | Category      | Format               | Example                    |
 |--------------|----------------------|----------------------------|
@@ -87,9 +154,9 @@ Armature_AdultMale01
 
 ---
 
-## 4. Mandatory vs Optional Components
+## 5. Mandatory vs Optional Components
 
-### 4.1 Mandatory Components
+### 5.1 Mandatory Components
 
 The following are required for compliance:
 
@@ -102,7 +169,7 @@ The following are required for compliance:
 - Left/Right full leg chains
 - `Body_<Name>`
 
-### 4.2 Optional Components
+### 5.2 Optional Components
 
 The following are optional but recommended:
 
@@ -116,7 +183,7 @@ The following are optional but recommended:
 
 ---
 
-## 5. Acceptance Criteria
+## 6. Acceptance Criteria
 
 The human object implementation is considered compliant when:
 
@@ -139,10 +206,8 @@ The human object implementation is considered compliant when:
 
 ---
 
-## 6. References
+## 7. References
 
 - [ASAM OpenMATERIAL 3D Human Structure](https://asam-ev.github.io/OpenMATERIAL-3D/asamopenmaterial/latest/specification/07_geometry/object-human/human-index.html)
 
 ---
-
-**End of Document**

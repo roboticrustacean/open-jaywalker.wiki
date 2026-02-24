@@ -11,7 +11,7 @@
 
 ### 📚 Standards & Compliance
 - [Standards and Compliance](Standards-and-Compliance)
-- [ASAM OpenMATERIAL Requirements](Standards-and-Compliance#asam-openmaterial-requirements)
+- [ASAM OpenMATERIAL 3D Human Object Requirements](Standards-and-Compliance#asam-openmaterial-requirements)
 - [OpenSCENARIO Context](Standards-and-Compliance#openscenario-context)
 - [Open Simulation Interface (OSI) Context](Standards-and-Compliance#open-simulation-interface-osi-context)
 

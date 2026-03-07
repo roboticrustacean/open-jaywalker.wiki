@@ -216,58 +216,6 @@ STARTING ARMATURE INSPECTOR
 ============================================================
 ARMATURE INSPECTOR REPORT
 ============================================================
-File: C:\Users\uygar\OneDrive\Belgeler\blender\openjaywalkerstuff\openmatexamplehuman.blend
-Total objects: 9
-By type: ARMATURE:1, CAMERA:1, EMPTY:1, LIGHT:1, MESH:5
-Armature datablocks: 1
-------------------------------------------------------------
-Found 1 armature(s).
-------------------------------------------------------------
-
-[1/1]
-Armature: Armature
-  Total bones: 28
-  Hierarchy:
-    - Root
-      - Hip
-        - Lower_Spine
-          - Upper_Spine
-            - Neck
-              - Head
-                - Eye_Left
-                - Eye_Right
-            - Shoulder_Left
-              - Upper_Arm_Left
-                - Lower_Arm_Left
-                  - Hand_Left
-                    - Full_Fingers_Left
-                    - Full_Thumb_Left
-            - Shoulder_Right
-              - Upper_Arm_Right
-                - Lower_Arm_Right
-                  - Hand_Right
-                    - Full_Fingers_Right
-                    - Full_Thumb_Right
-        - Upper_Leg_Left
-          - Lower_Leg_Left
-            - Foot_Left
-              - Full_Toes_Left
-        - Upper_Leg_Right
-          - Lower_Leg_Right
-            - Foot_Right
-              - Full_Toes_Right
-
-============================================================
-END OF REPORT
-============================================================
-
-============================================================
-STARTING ARMATURE INSPECTOR
-============================================================
-
-============================================================
-ARMATURE INSPECTOR REPORT
-============================================================
 File: C:\Users\uygar\OneDrive\Belgeler\LowPolyCharacter\LowPolyCharacter4.blend
 Total objects: 86
 By type: ARMATURE:2, CAMERA:1, EMPTY:2, LIGHT:1, MESH:80

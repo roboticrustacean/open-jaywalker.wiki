@@ -88,3 +88,41 @@ Asset store models rarely include the original metarig. In most cases only the g
 
 > **Observation:** Rigify metarigs closely resemble canonical humanoid skeleton hierarchies, while generated rigs introduce animation control complexity. When available, metarigs provide a cleaner basis for skeleton analysis.
 
+
+# Research Log: Bone Hierarchy as Reliable Skeleton Signal
+**Date:** 2026-03-13  
+**Source:** Armature Inspector Experiments
+
+---
+
+## Observations
+
+Experiments across multiple humanoid rigs revealed that **bone hierarchy relationships remain consistent even when other properties vary significantly**.
+
+Across different models the following properties were observed to vary:
+
+- bone orientation
+- bone roll
+- bone naming conventions
+- bone display shapes
+
+Despite these differences, the **parent–child hierarchy of major bones remains structurally similar**.
+
+---
+
+## Implications for Skeleton Analysis
+
+Automated skeleton extraction algorithms should prioritize:
+
+- parent-child relationships
+- chain length
+- hierarchy topology
+
+rather than relying solely on visual orientation or naming conventions.
+
+---
+
+## Summary of Findings
+
+> **Observation:** Bone hierarchy relationships provide a robust indicator of anatomical structure across different rigs and should serve as the primary signal for automated skeleton analysis.
+

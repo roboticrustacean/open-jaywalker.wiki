@@ -31,3 +31,60 @@
 
 ## Summary of Initial Findings
 > **Assumption:** The full object hierarchy must be implemented as defined in the tables. Subdivisions are not optional unless a specific "Condition" column or footnote explicitly states otherwise.
+
+---
+
+# Research Log: Rigify Metarig vs Generated Rig
+**Date:** 2026-03-02  
+**Source:** Blender Rigify Rig Testing
+
+---
+
+## Observations
+
+### Dual Skeleton Structures in Rigify
+
+When using the Rigify addon in Blender, two separate skeleton structures exist:
+
+| Rig Type | Purpose |
+| :--- | :--- |
+| Metarig | Simplified anatomical template skeleton |
+| Generated Rig | Full animation control rig |
+
+The **metarig** contains a minimal set of bones representing the anatomical structure of a humanoid skeleton.
+
+Typical characteristics observed in Rigify Metarigs:
+
+- +27 bones (depending on metarig type, basic humanoid is the best for our purposes)
+- clean hierarchy
+- anatomical naming
+- simple limb chains
+
+The **generated rig**, created by Rigify’s generation process, expands the structure significantly and includes additional animation control infrastructure.
+
+Typical characteristics:
+
+- 200+ bones:
+- control bones
+- IK chains
+- mechanism bones
+- helper bones
+
+---
+
+### Structural Similarity to OpenMATERIAL Skeleton
+
+Testing revealed that the Rigify metarig hierarchy is significantly closer to the skeleton hierarchy described in the OpenMATERIAL specification than the generated rig. If a Rigify metarig exists within a scene, we may prefer analyzing the metarig over the generated control rig. This may significantly simplify skeleton extraction by avoiding animation-specific bones. Currently for completeness' sake the inspector script extracts data from all of the bones in scene.
+
+---
+
+## Limitations
+
+Asset store models rarely include the original metarig. In most cases only the generated animation rig is distributed with the asset.
+
+---
+
+## Summary of Findings
+
+> **Observation:** Rigify metarigs closely resemble canonical humanoid skeleton hierarchies, while generated rigs introduce animation control complexity. When available, metarigs provide a cleaner basis for skeleton analysis.
+

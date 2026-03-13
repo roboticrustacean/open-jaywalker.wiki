@@ -126,3 +126,49 @@ rather than relying solely on visual orientation or naming conventions.
 
 > **Observation:** Bone hierarchy relationships provide a robust indicator of anatomical structure across different rigs and should serve as the primary signal for automated skeleton analysis.
 
+# Research Log: FBX Bone Orientation Mismatch
+**Date:** 2026-03-13  
+**Source:** Third-Party Asset FBX Import Test
+
+---
+
+## Observations
+
+Testing with a humanoid asset distributed as an FBX file revealed that **bone orientations may appear visually misaligned after import into Blender**.
+
+The bones appeared rotated relative to the mesh despite the skeletal hierarchy being correct.
+
+Observed characteristics:
+
+- correct bone chains
+- correct hierarchy
+- visually rotated bone bodies
+
+When entering Pose Mode and rotating bones, the mesh deformed correctly, indicating that the skeleton itself was functioning as expected.
+
+---
+
+### Likely Cause
+
+Many FBX assets originate from external 3D software packages such as Maya or 3ds Max.
+
+These applications use different bone axis conventions compared to Blender.
+
+During import, Blender preserves the original orientation data, which may result in bones appearing visually rotated relative to the mesh.
+
+---
+
+## Implications for Skeleton Analysis
+
+Visual bone orientation should **not be treated as a reliable indicator of anatomical direction**.
+
+Instead, analysis should rely on bone hierarchy, and possibly head positions. Since orientation changes the bone tail direction but heads are still in the same place relatively.
+
+These properties remain consistent across different coordinate systems and software conventions.
+
+---
+
+## Summary of Findings
+
+> **Observation:** FBX imports may produce visually misaligned bones due to differing axis conventions between 3D software packages. This does not affect the validity of the skeleton hierarchy and should not influence automated skeleton analysis.
+

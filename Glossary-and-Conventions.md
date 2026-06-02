@@ -1,303 +1,282 @@
 # Glossary and Conventions
 
-This glossary defines the core terminology, concepts, and conventions used throughout the **Open Jaywalker** project. It is intended to ensure consistency across documentation, implementation, and research.
+This glossary defines the core terminology, concepts, and conventions used
+throughout the **Open Jaywalker** project. It is intended to keep documentation,
+implementation, and research consistent.
+
+> **Scope note.** Open Jaywalker's responsibility ends at producing correct,
+> self-consistent ASAM OpenMATERIAL-compliant humans (rig **and** skinned mesh).
+> Behaviour, gait, locomotion, pedestrian–vehicle interaction, and scenario
+> authoring are **out of scope** — they belong to the downstream OpenX tooling
+> (OSI / OpenSCENARIO) that consumes these assets. Terms for that downstream
+> domain are intentionally **not** defined here.
+
+When conflicts arise, **ASAM documentation takes precedence**, then the project
+tests, then this glossary (see the source-of-truth hierarchy in the project
+notes).
 
 ---
 
 # 1. Core Concepts
 
 ### Automated Pipeline
-A structured sequence of processes that transforms input assets into standardized, behavior-ready outputs without manual intervention.
+A deterministic sequence of stages that converts an arbitrary humanoid asset into
+a standardized, ASAM-compliant human without manual intervention.
 
-### Rule-Based System
-A deterministic system that applies predefined logic (rules) to classify, map, and transform data such as skeleton structures.
+### Rule-Based / Deterministic System
+A system that applies fixed logic to classify, map, and transform data. Given the
+same input, Open Jaywalker produces the same reports and the same built asset
+every time.
 
 ### Asset
-A 3D model (typically a pedestrian/human) including meshes, materials, armatures, and animations.
+A 3D model (typically a pedestrian/human) including meshes, materials, armatures,
+and animations. May be single-character or a **crowd**.
 
-### Behavior Model
-A system that defines how a pedestrian acts in simulation (e.g., walking, stopping, reacting to vehicles).
+### ASAM-Compliant Human
+An asset whose rig and skinned mesh satisfy the ASAM OpenMATERIAL Human object
+structure — the 28 core skeleton bones in the spec hierarchy under
+`Grp_Root → Armature_<Name>`, with the mesh deforming correctly on that rig.
 
-### Behavior-Ready
-A state where an asset is structurally and semantically prepared for integration into simulation systems.
+### Self-Consistent
+Every bone of a generated human comes from the **same** source body — no
+"Frankenstein" mixing of parts across characters.
 
 ---
 
 # 2. Skeleton & Rigging Terminology
 
 ### Armature
-A hierarchical structure of bones used to control deformation and animation of a mesh.
+A hierarchical structure of bones used to control deformation and animation of a
+mesh. Exists as a Blender Object wrapping an Armature datablock.
 
 ### Bone
 A transform node in an armature representing a joint or segment of a skeleton.
+Each bone has a head, tail, length, and a local rest matrix.
 
 ### Bone Hierarchy
-The parent–child relationships between bones forming a kinematic structure.
+The parent–child relationships between bones. Open Jaywalker treats hierarchy and
+geometry — **not** names or visual orientation — as the reliable signal.
+
+### Head / Tail
+The start and end points of a bone in armature-local space (`head_local` /
+`tail_local`). Heads are stable across coordinate conventions; tail direction is
+not (see [[Research Log]] on FBX orientation).
 
 ### Root Bone
-The top-most bone of a skeleton, typically representing global motion.
-
-### Pelvis
-The central bone connecting upper and lower body chains.
+The top-most bone of a source skeleton. In ASAM output, the compliant `Root` bone
+sits directly under `Armature_<Name>` and parents only the `Hip`.
 
 ### Kinematic Chain
-A sequence of connected bones representing a limb (e.g., arm or leg).
+A sequence of connected bones forming a limb or the spine (e.g. arm, leg, spine).
 
-### Joint
-A connection point between bones that defines allowed motion.
+### Deformation Bones (`DEF-` bones)
+Bones that directly drive mesh deformation. In Rigify rigs they carry a `DEF-`
+prefix; the inspector's filtered view isolates them. The prefix is Rigify-only
+and never assumed elsewhere — the durable signal is the **skin weights**.
 
-### DOF (Degrees of Freedom)
-The number of independent movements allowed at a joint (e.g., hinge = 1 DOF, ball joint = 3 DOF).
+### Organizational / Mechanism / Control Bones (`ORG-` / `MCH-` / control)
+Helper bones used for rig construction, internal mechanism, or animation control.
+They do not deform the mesh and are down-weighted during classification.
 
-### Deformation Bones (DEF Bones)
-Bones that directly influence mesh deformation.
-
-### Organizational Bones (ORG Bones)
-Helper or control bones used in rigging but not directly affecting deformation.
+### Vertex Group
+A named group of mesh vertices with weights. Blender deforms a mesh by matching
+**vertex group names to bone names**, so the builder renames groups to ASAM names
+on the duplicated mesh.
 
 ---
 
 # 3. ASAM & OpenX Standards
 
-### ASAM OpenMATERIAL
-A standard defining structure, naming, and semantics of 3D assets for simulation.
+### ASAM OpenMATERIAL 3D
+The standard defining the structure, naming, and semantics of 3D assets for
+simulation. Section 7.3.3 defines the Human object hierarchy Open Jaywalker
+targets.
 
 ### Human Object (ASAM)
-A predefined structure describing a pedestrian asset, including skeleton and node hierarchy.
+The predefined structure describing a pedestrian asset: object containers
+(`Grp_Root`, `Body_<Name>`, …) plus the core skeleton.
+
+### 28 Core Targets
+The 28 ASAM core-skeleton bones the builder must produce (`CORE_TARGETS` in
+`classifier.py`): Root, Hip, Lower/Upper Spine, Neck, Head, both Eyes, and the
+left/right arm, leg, hand, and foot chains including fingers, thumbs, and toes.
+See [[Skeleton Classification Rules]].
 
 ### Node Hierarchy
-The required structure of nodes (e.g., Root → Spine → Limbs) defined by the standard.
+The required parent–child structure of nodes (Root → Hip → Spine → limbs) defined
+by the standard and encoded in `TARGET_PARENTS`.
 
-### Naming Convention
-Strict naming rules for nodes and bones (e.g., `Upper_Arm_Left`, `Lower_Leg_Right`).
+### Naming Convention (ASAM)
+PascalCase-with-underscores node names, no spaces or special characters, with
+`_Left` / `_Right` side suffixes (e.g. `Upper_Arm_Left`, `Lower_Leg_Right`).
 
 ### OpenX Ecosystem
-A collection of ASAM standards for simulation interoperability.
+The family of ASAM standards for simulation interoperability — **downstream** of
+Open Jaywalker.
 
-### OpenSCENARIO
-A standard for defining simulation scenarios and behavior events.
-
-### OSI (Open Simulation Interface)
-A standard for communication between simulation components.
+### OpenSCENARIO / OSI
+OpenSCENARIO defines simulation scenarios and behaviour events; OSI (Open
+Simulation Interface) defines communication between simulation components. Both
+consume Open Jaywalker output; neither is implemented here. See
+[[Standards and Compliance]].
 
 ---
 
 # 4. Pipeline Components
 
-### Asset Analyzer
-A Blender Python tool that extracts structural information from assets.
+### Armature Inspector (Phase 2)
+A Blender Python tool (`src/armature_inspector/`) that extracts per-bone geometry,
+hierarchy, kinematic chains, placement metadata, and mesh binding into JSON.
 
-### Skeleton Classifier
-A rule-based system that categorizes bones into semantic groups (e.g., arm, leg, spine).
+### Classifier (Phase 3)
+A pure-Python, deterministic system (`src/phase3_classifier/`) that maps source
+bones onto the 28 core targets and writes `classifier_report.json` +
+`build_plan.json`.
 
-### Node Auto-Builder
-A system that programmatically constructs the ASAM-compliant hierarchy.
+### ASAM Human Builder
+A Blender Python tool (`src/asam_human_builder/`) that constructs the compliant
+rig, duplicates and rebinds the skinned mesh, and writes `builder_report.json`.
 
-### Mapping Layer
-The process of assigning classified bones to standardized ASAM nodes.
+### Structural Skeleton (name-free inference)
+The module (`structural_skeleton.py`) that reconstructs root / spine / limb chains
+and per-bone roles from topology and geometry **alone** — no name keywords —
+providing the `structural` evidence channel.
 
-### Normalization
-Adjusting skeleton properties (orientation, scale, semantics) to meet standards.
+### Evidence Channels
+The four independent signals scored per (target, bone) pair: **name**,
+**hierarchy**, **geometry**, and **structural**. Combined into a confidence whose
+channel weights depend on the rig's name quality.
 
-### Behavior-Aware Normalization
-Extending normalization to include simulation-relevant properties such as DOF and motion constraints.
+### Selection Cascade
+The ordered tiebreaker that picks the **primary armature** to build from,
+prioritizing mesh binding and skin-weight evidence over names.
+
+### Mesh Binding
+The recorded relationship between meshes and an armature (parent / armature
+modifier / both), with vertex-group names and weighted-vertex counts — the basis
+for the "build from what the mesh is weighted to" rule.
 
 ---
 
-# 5. Blender & Technical Terms
+# 5. Reports & Artifacts
+
+### The Three Reports
+- **`classifier_report.json`** — the mapping and the evidence behind it (the
+  "why").
+- **`build_plan.json`** — the imperative build recipe (renames + creates).
+- **`builder_report.json`** — what was actually built.
+
+Crowd assets add a top-level `characters` array to the first two. See
+[[Architecture]] §3.
+
+### Grp_Root
+The empty object at the root of each generated ASAM human's collection; parents
+the generated `Armature_<Name>`.
+
+### Build Plan Actions
+`actions.rename` (existing bones renamed to core targets) and `actions.create`
+(targets the builder must synthesize), each with its ASAM parent.
+
+### Decision Tags
+Two orthogonal labels per resolved target: a builder **action**
+(`direct_map`, `alias_map`, `repair_in_builder`, `create_in_builder`, `review`)
+and a reconciliation **decision** (`structure_confirmed_by_name`, `name_override`,
+`structure_only`, `conflict_review`).
+
+---
+
+# 6. Crowd Terminology
+
+### Crowd Asset
+One armature packing many characters (e.g. `1000idles.blend`: 66 characters /
+1717 bones under a shared `_rootJoint`).
+
+### Character Prefix
+The per-character bone-name namespace (e.g. `Female000`) used to segment a crowd;
+stripped to reveal the role token (`Pelvis`, `Spine0`, `COM`).
+
+### Crowd Decomposition
+Splitting one multi-character armature into per-character plans, each classified
+independently from its own bones, under a `characters` array.
+
+---
+
+# 7. Blender & Technical Terms
 
 ### bpy
-Blender’s Python API used for scripting and automation.
+Blender's Python API. Only the inspector and builder stages use it; the
+classifier is pure Python.
 
-### Object Hierarchy
-The structure of objects and collections in a Blender scene.
+### Object vs Datablock
+An armature exists as a `bpy.types.Object` (with a world transform) wrapping an
+Armature datablock (`bpy.data.armatures`) that owns the bones.
 
-### Mesh–Bone Binding
-The relationship between mesh vertices and bones (via weight painting).
+### `matrix_local`
+A bone's 4×4 rest transform in armature space, exported by the inspector so
+geometry survives independent of coordinate conventions.
 
-### Constraint
-A Blender feature used to restrict or define bone movement.
+### Placement Metadata
+Self-contained spatial framing for a rig (bounding box, ground-center, and
+geometry-inferred up/side/forward axes) so downstream stages need no Blender
+access.
 
-### Axis Alignment
-Ensuring bones follow consistent orientation conventions (e.g., Y-axis along bone).
+### Empty/Node Hierarchy
+Some assets (including ASAM exports) encode a skeleton as a tree of Empties rather
+than an Armature; the inspector prints the object tree in that case.
 
----
+### Add-on (N-panel)
+The installable **Open Jaywalker** Blender add-on; adds a sidebar panel with
+**Run pipeline → plan summary → Build**. See [[Architecture]] §6.
 
-# 6. Simulation & Behavior Concepts
-
-### Locomotion
-Movement behavior such as walking or running.
-
-### Gait Cycle
-The sequence of limb movements during walking.
-
-### Phase Relationship
-The timing difference between left and right limb movements.
-
-### Root Motion
-Movement derived from the root bone rather than animation displacement.
-
-### Interaction Scenario
-A predefined situation involving pedestrians and vehicles.
-
-### Edge Case Behavior
-Unusual or rare behaviors (e.g., hesitation, sudden direction change).
+### Headless Entry
+`src/pipeline/main.py` runs the whole pipeline in one Blender launch for
+automation, gated by `OPEN_JAYWALKER_AUTO_BUILD` / `--build`.
 
 ---
 
-# 7. Project-Specific Terms
+# 8. Conventions
 
-### Open Jaywalker
-The project implementing the automated pedestrian asset pipeline.
+### ASAM Naming Rules
+- PascalCase with underscores; no spaces or special characters.
+- `_Left` / `_Right` side suffixes.
+- Armature: `Armature_<CharacterName>`; geometry containers: `Body_<Name>`,
+  `Clothing_<Name>`, `Hair_<Name>`, `Accessories_<Name>`.
 
-### Inspector Script
-A tool that analyzes armatures and outputs structural data.
+### Coordinate System (ASAM target)
+- **X**: forward, **Y**: lateral/side, **Z**: up (right-handed). Reference pose is
+  the A-pose. Open Jaywalker **infers** a source rig's axes from geometry rather
+  than assuming this layout.
 
-### Filtered Bones
-A cleaned subset of bones used after removing irrelevant or helper bones.
-
-### Skeleton Mapping
-The process of matching detected bones to ASAM-defined nodes.
-
-### Standard-Compliant Asset
-An asset that satisfies ASAM OpenMATERIAL requirements.
-
-### Behavior-Validated Asset
-An asset verified through simulation scenarios.
-
----
-
-# 8. Development Workflow Terms
-
-### Phase 1 – Research
-Study of standards and extraction of requirements.
-
-### Phase 2 – Analysis
-Automated extraction of asset structure.
-
-### Phase 3 – Classification
-Rule-based identification of skeleton components.
-
-### Phase 4 – Normalization
-Preparation of skeleton for simulation use.
-
-### Phase 5 – Interaction Testing
-Evaluation of behavior in simulation scenarios.
-
-### Phase 6 – Automation
-Finalization of repeatable pipeline tools.
-
----
-
-# 9. Conventions
-
-### Naming Convention Rules
-- Use clear, semantic names
-- Follow ASAM naming where applicable
-- Use `_Left` / `_Right` suffixes for symmetry
-
-### Coordinate System
-- X: Forward
-- Y: Side
-- Z: Up
-
-### Bone Orientation
-- Y-axis aligns with bone direction
-- Orientation defined relative to parent hierarchy
+### Bone Orientation (ASAM target)
+- Local Y aligns with the bone's longitudinal direction (parent → child); local X
+  points forward. (Exceptions for eye, foot, and toe bones.)
 
 ### File Organization
-- Separate analysis outputs from processed data
-- Store intermediate results (e.g., JSON) for debugging
+- Inspector/classifier outputs live under `output/<asset>/` (override with
+  `OPEN_JAYWALKER_OUTPUT_ROOT`). Intermediate JSON is kept for auditability and
+  debugging.
 
 ---
 
-# 10. Terms (A–Z)
+# 9. Development Phases
 
-**A**
-- Armature
-- Asset Analyzer
-- ASAM OpenMATERIAL
+The shipped pipeline corresponds to the first phases of the
+[[Project Plan]]:
 
-**B**
-- Behavior Model
-- Behavior-Ready
-- Bone
-- Bone Hierarchy
+- **Phase 1 – Research & Standards Review** — extract ASAM requirements.
+- **Phase 2 – Automated Asset Analysis** — the armature inspector.
+- **Phase 3 – Rule-Based Classification & ASAM Builder** — classifier + builder.
+- **Phase 4 – Automation & Repeatability** — the installable add-on and headless
+  entry point.
 
-**C**
-- Constraint
-- Coordinate System
-
-**D**
-- DOF (Degrees of Freedom)
-- Deformation Bones
-
-**E**
-- Edge Case Behavior
-
-**F**
-- Filtered Bones
-
-**G**
-- Gait Cycle
-
-**H**
-- Human Object (ASAM)
-
-**I**
-- Inspector Script
-- Interaction Scenario
-
-**J**
-- Joint
-
-**K**
-- Kinematic Chain
-
-**L**
-- Locomotion
-
-**M**
-- Mapping Layer
-- Mesh–Bone Binding
-
-**N**
-- Node Auto-Builder
-- Node Hierarchy
-- Normalization
-
-**O**
-- Open Jaywalker
-- OpenSCENARIO
-- OpenX Ecosystem
-- OSI
-
-**P**
-- Pelvis
-- Phase Relationship
-- Pipeline
-
-**R**
-- Root Bone
-- Root Motion
-- Rule-Based System
-
-**S**
-- Skeleton Classifier
-- Skeleton Mapping
-- Standard-Compliant Asset
-
-**T**
-- Terms
-- Transformation Pipeline
-
-**W**
-- Workflow Phases
+Behaviour/normalization/interaction phases are **out of scope** (downstream
+OpenX).
 
 ---
 
 ## Notes
 
-- This glossary is **iterative** and should be updated as new terminology emerges.
+- This glossary is **iterative** — update it as terminology evolves.
 - Definitions prioritize **project relevance over generality**.
-- When conflicts arise, **ASAM documentation takes precedence**.
+- See also: [[Architecture]], [[Skeleton Classification Rules]],
+  [[Standards and Compliance]].

@@ -14,17 +14,22 @@ Open Jaywalker's responsibility ends at producing compliant, self-consistent hum
 
 ## Key Components
 
-- Blender + Python asset analysis
-- Rule-based skeleton classification
-- ASAM OpenMATERIAL Human node auto-generation
+- Blender + Python asset analysis (armature inspector)
+- Rule-based, name-free skeleton classification
+- ASAM OpenMATERIAL Human auto-generation (rig **and** skinned mesh)
 - Crowd decomposition (one multi-character armature → per-character ASAM humans)
+- Shipped as an installable Blender add-on, with a headless entry point for
+  automation (see [[Architecture]] §6)
 
 ## Documentation Sections
 
 - [[Project Plan]]
 - [[Architecture]]
-- [[Standards and Compliance]]
 - [[Skeleton Classification Rules]]
+- [[Standards and Compliance]]
+- [[Test Cases & Results|Test-Cases-&-Results]]
+- [[Glossary and Conventions]]
+- [[Research Log]]
 
 ## External Standards
 

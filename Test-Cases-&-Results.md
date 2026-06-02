@@ -1,83 +1,115 @@
-# Armature Inspector Test Cases & Results
+# Test Cases & Results
 
-This page documents the test cases used to validate the **Blender Armature Inspector Script**.  
-The goal of the script is to:
+This page documents how Open Jaywalker is validated: the automated unit-test
+suite that guards the shipped contract, the manual in-Blender runbooks that
+confirm the end-to-end behaviour, and the fixtures used. For *how* the pipeline
+works, see [[Architecture]] and [[Skeleton Classification Rules]].
 
-- Detect armatures present in a Blender scene
-- Traverse bone hierarchies
-- Print a structured tree representation of bones
-- Provide scene-level metadata useful for later automated analysis
-
-These tests serve as **initial validation for Phase 2 Automated Asset Analysis**.
-
----
-
-# Test Case 1: OpenMaterial Example Human Model
-
-## Purpose
-
-Verify that the inspector can correctly:
-
-- Traverse the hierarchy
-- Produce a readable structured output
-
-This model represents a **simple humanoid skeleton**, which is provided by OpenMaterial and matches the canonical structure used in OpenMaterial Human Specification.
+> The pipeline's classification and build logic is **pure Python**, so almost all
+> of it is unit-tested without Blender. Only the parts that touch `bpy` (live
+> inspection and the in-scene build) need a Blender session — those are covered by
+> the runbooks in §3.
 
 ---
 
-## Environment
+## 1. Running the tests
 
-| Component | Version |
-|---|---|
-| Blender | *5.0.1* |
-| Script | \armature_inspector\main.py |
-| OS | Windows |
+The automated suite runs in any Python environment (no Blender required):
 
----
+```bash
+python -m unittest discover tests
+```
 
-# Scene Overview
-
-The scene contains the following objects.
-
-| Object Type | Count |
-|---|---|
-| Armature | 1 |
-| Mesh | 5 |
-| Camera | 1 |
-| Light | 1 |
-| Empty | 1 |
-
-The inspector successfully detected **1 armature datablock**.
+**Current status: 255 tests, all passing.** Green is the gate before any merge.
 
 ---
 
-# Armature Summary
+## 2. Automated coverage (`tests/`)
+
+The suite is organized by pipeline stage. Each module locks a piece of the
+shipped contract.
+
+| Module | What it guards |
+| :--- | :--- |
+| `test_armature_inspector_metadata.py` | Inspector extraction schema: per-bone geometry, `placement_metadata` (geometry-inferred axes / bbox), and `mesh_binding` (link type, vertex groups, weighted-vertex counts). |
+| `test_phase3_classifier.py` | The classifier core: scoring, name quality, convention detection/reporting, the armature **selection cascade**, skin-weight signals, reconciliation **decision** tags, mapping preservation, and the **clean-rig** and **junk-name** benchmarks. |
+| `test_structural_skeleton.py` | Name-free inference (#7): root finding, trunk extraction, symmetric branch points, spine/limb segmentation, the geometric fallback, and degenerate / real-rig cases. |
+| `test_segmentation.py` | Crowd decomposition: prefix derivation, character detection, per-character views, mesh-to-character assignment, and `segment_recommended`. |
+| `test_asam_human_builder.py` | The builder against a faked `bpy`: rig construction, vertex-group remap, crowd naming/fan-out, the **builder report**, and the **single-character regression** guard. |
+| `test_build_runner.py` / `test_build_gate.py` | The build entry path and the headless build gate (`OPEN_JAYWALKER_AUTO_BUILD` / `--build`). |
+| `test_pipeline_workflow.py` | The full inspect → classify → confirm → build orchestration. |
+| `test_plan_summary.py` | The plan summary shown in the add-on panel and console. |
+| `test_build_addon.py` | The add-on packaging script (`tools/build_addon.py`) → installable zip. |
+| `test_pipeline_paths.py` | Output-root resolution and required-input checks. |
+
+### Load-bearing guarantees
+
+A few tests encode project invariants worth calling out:
+
+- **Single-character regression** (`SingleCharacterRegressionTests`,
+  `MappingPreservationTests`, `FixtureStabilityTests`,
+  `CleanRigRegressionTests`) — a normal single-character asset must be classified
+  and built **unchanged** as crowd / multi-armature features land.
+- **Junk-name benchmark** (`JunkNameBenchmarkTests`) — when bone names are
+  meaningless, the classifier must still map core targets correctly from topology
+  + geometry, with `name_quality < 0.2` and `decision == "structure_only"`.
+- **Missing-intermediate benchmark** (`MissingIntermediateBenchmarkTests`) — a
+  leg with no shin maps thigh → `Upper_Leg`, foot → `Foot`, and marks the absent
+  `Lower_Leg` as `create_in_builder` (no stolen neighbour).
+- **Selection cascade** (`ArmatureSelectionCascadeTests`,
+  `MultiArmatureSelectionTests`, `SkinWeightSignalTests`) — the armature that
+  actually deforms the mesh is selected, not merely the best-named one.
+- **Convention detection** (`ConventionDetectionTests`,
+  `ConventionReportTests`) — `biped` / `mixamo` are detected conservatively
+  without false positives on Rigify/ASAM rigs.
+
+---
+
+## 3. Manual Blender runbooks (`tests/blender_runbook/`)
+
+These require an interactive Blender session and are **not** discovered by
+`unittest`. They confirm the contract still holds end-to-end when the JSON is
+produced by the live inspector from a real scene.
+
+| Runbook | Confirms |
+| :--- | :--- |
+| `runbook_mesh_deformation.py` / `_openmaterial.py` | The duplicated mesh deforms correctly on the generated ASAM rig (ASAM-named vertex groups). |
+| `runbook_crowd_fanout.py` | A crowd armature fans out into one ASAM human per character. |
+| `runbook_multi_armature_selection.py` | The selection cascade picks the mesh-bound armature in a multi-armature scene. |
+| `runbook_reduced_source_rig.py` | Behaviour on a reduced/sparse source rig. |
+| `structural_spotcheck.md` | The name-free classifier on a hand-built junk-named rig (mirrors `JunkNameBenchmarkTests` end-to-end). |
+
+---
+
+## 4. Fixtures (`tests/fixtures/`)
+
+| Fixture | Role |
+| :--- | :--- |
+| `openmatexamplehuman` | The canonical ASAM OpenMATERIAL example human (28 bones, clean hierarchy) — the compliance reference. |
+| `LowPolyCharacter4` | A real Rigify asset (metarig + 217-bone generated control rig) — the realistic, control-bone-heavy case. |
+
+The historical inspector logs for these two fixtures are preserved in the
+[appendix](#appendix-historical-inspector-logs) below.
+
+---
+
+## Appendix: historical inspector logs
+
+> These are the original Phase-2 validation logs from the armature inspector,
+> kept for reference. They predate the classifier/builder stages; the structures
+> shown still match the fixtures above.
+
+### Test Case 1 — OpenMATERIAL example human
+
+A simple humanoid skeleton provided by OpenMATERIAL, matching the canonical
+structure in the OpenMATERIAL Human specification.
 
 | Property | Value |
 |---|---|
 | Armature name | Armature |
 | Total bones | 28 |
 
----
-
-# Logs From the Script:
 ```
-
-============================================================
-STARTING ARMATURE INSPECTOR
-============================================================
-
-============================================================
-ARMATURE INSPECTOR REPORT
-============================================================
-File: C:\Users\uygar\OneDrive\Belgeler\blender\openjaywalkerstuff\openmatexamplehuman.blend
-Total objects: 9
-By type: ARMATURE:1, CAMERA:1, EMPTY:1, LIGHT:1, MESH:5
-Armature datablocks: 1
-------------------------------------------------------------
-Found 1 armature(s).
-------------------------------------------------------------
-
 [1/1]
 Armature: Armature
   Total bones: 28
@@ -110,380 +142,28 @@ Armature: Armature
           - Lower_Leg_Right
             - Foot_Right
               - Full_Toes_Right
-
-============================================================
-END OF REPORT
-============================================================
 ```
 
----
+### Test Case 2 — Rigify human character
 
-# Test Case 2: Rigify Human Character
+A rig generated with Blender's Rigify system. The scene contains both a clean
+`metarig` (27 bones) and the full generated `rig` (217 bones) packed with
+control / IK / FK / mechanism / visualization bones — the realistic case the
+classifier's role down-weighting and name-free structural inference are built to
+handle.
 
-## Purpose
-
-Test the script on a rig generated using Blender's Rigify system (basic humanoid rig).
-
-This case is important because real world assets often contain **control rigs, IK bones, and helper bones**, which significantly increase skeleton complexity.
-
----
-
-## Scene Overview
-
-| Object Type | Count |
+| Armature | Total bones |
 |---|---|
-| Armature | 2 |
-| Mesh | 80 |
-| Camera | 1 |
-| Light | 1 |
-| Empty | 2 |
-
-The inspector detected **2 armatures**:
-
-1. `metarig`
-2. `rig`
-
----
-
-# Armature 1 — Metarig
-
-| Property | Value |
-|---|---|
-| Armature name | metarig |
-| Total bones | 27 |
-
-The metarig represents the **base skeleton used by Rigify to generate the final control rig**.
-
-Its structure is relatively clean and resembles a standard humanoid skeleton:
-
-- Spine chain
-- Arms
-- Legs
-- Feet and toes
-
----
-
-# Armature 2 — Rig (Generated Rigify Control Rig)
-
-| Property | Value |
-|---|---|
-| Armature name | rig |
-| Total bones | 217 |
-
-This armature contains the **full animation control rig generated by Rigify**.
-
-It includes many types of bones:
+| `metarig` | 27 |
+| `rig` | 217 |
 
 | Prefix | Meaning |
 |---|---|
-| DEF | Deformation bones (affect mesh) |
-| ORG | Original bones used during rig generation |
-| MCH | Mechanism bones used internally by the rig |
-| VIS | Visualization helper bones |
-| IK | Inverse kinematics control bones |
-| FK | Forward kinematics bones |
+| `DEF-` | Deformation bones (affect mesh) |
+| `ORG-` | Original bones used during rig generation |
+| `MCH-` | Mechanism bones used internally by the rig |
+| `VIS_` | Visualization helper bones |
+| `IK` / `FK` | Inverse / forward kinematics control bones |
 
-Because of this, the rig contains **far more bones than the underlying skeleton requires**.
-Production rigs include many bones that are **not part of the anatomical skeleton**.
-
-Examples include:
-
-- IK controllers
-- pole targets
-- rig mechanism bones
-- visualization helpers
-
-These bones will likely need to be **filtered or ignored in later analysis phases**.
-
-For example, the following categories may be excluded in future steps:
-
-- `MCH-*`
-- `VIS-*`
-- some `ORG-*` bones
-- IK target bones
-
-Instead, classification should likely focus on **deformation bones (`DEF-*`) or the base metarig skeleton**.
-
----
-
-# Logs From the Script:
-```
-
-============================================================
-STARTING ARMATURE INSPECTOR
-============================================================
-
-============================================================
-ARMATURE INSPECTOR REPORT
-============================================================
-File: C:\Users\uygar\OneDrive\Belgeler\LowPolyCharacter\LowPolyCharacter4.blend
-Total objects: 86
-By type: ARMATURE:2, CAMERA:1, EMPTY:2, LIGHT:1, MESH:80
-Armature datablocks: 2
-------------------------------------------------------------
-Found 2 armature(s).
-------------------------------------------------------------
-
-[1/2]
-Armature: metarig
-  Total bones: 27
-  Hierarchy:
-    - spine
-      - spine.001
-        - spine.002
-          - spine.003
-            - spine.004
-              - spine.005
-                - spine.006
-            - shoulder.L
-              - upper_arm.L
-                - forearm.L
-                  - hand.L
-            - shoulder.R
-              - upper_arm.R
-                - forearm.R
-                  - hand.R
-      - pelvis.L
-      - pelvis.R
-      - thigh.L
-        - shin.L
-          - foot.L
-            - toe.L
-            - heel.02.L
-      - thigh.R
-        - shin.R
-          - foot.R
-            - toe.R
-            - heel.02.R
-
-[2/2]
-Armature: rig
-  Total bones: 217
-  Hierarchy:
-    - root
-      - DEF-spine
-        - DEF-spine.001
-          - DEF-spine.002
-            - DEF-spine.003
-              - DEF-spine.004
-                - DEF-spine.005
-                  - DEF-spine.006
-                    - Hair_Front
-      - VIS_upper_arm_ik_pole.L
-      - VIS_upper_arm_ik_pole.R
-      - VIS_thigh_ik_pole.L
-      - VIS_thigh_ik_pole.R
-    - MCH-torso.parent
-      - torso
-        - hips
-        - chest
-        - MCH-spine.001
-          - spine_fk.001
-            - MCH-spine
-              - spine_fk
-                - tweak_spine
-                  - ORG-spine
-                    - ORG-pelvis.L
-                      - DEF-pelvis.L
-                    - ORG-pelvis.R
-                      - DEF-pelvis.R
-                    - ORG-thigh.L
-                      - ORG-shin.L
-                        - ORG-foot.L
-                          - ORG-toe.L
-                          - ORG-heel.02.L
-                          - MCH-foot_tweak.L
-                            - foot_tweak.L
-                        - MCH-shin_tweak.L
-                          - shin_tweak.L
-                        - MCH-shin_tweak.L.001
-                          - shin_tweak.L.001
-                      - MCH-thigh_parent_widget.L
-                      - MCH-thigh_tweak.L.001
-                        - thigh_tweak.L.001
-                    - ORG-thigh.R
-                      - ORG-shin.R
-                        - ORG-foot.R
-                          - ORG-toe.R
-                          - ORG-heel.02.R
-                          - MCH-foot_tweak.R
-                            - foot_tweak.R
-                        - MCH-shin_tweak.R
-                          - shin_tweak.R
-                        - MCH-shin_tweak.R.001
-                          - shin_tweak.R.001
-                      - MCH-thigh_parent_widget.R
-                      - MCH-thigh_tweak.R.001
-                        - thigh_tweak.R.001
-                    - thigh_parent.L
-                    - MCH-thigh_parent.L
-                      - thigh_fk.L
-                        - shin_fk.L
-                          - MCH-foot_fk.L
-                            - foot_fk.L
-                              - MCH-toe_fk.L
-                                - toe_fk.L
-                      - MCH-thigh_ik_swing.L
-                        - thigh_ik.L
-                          - MCH-shin_ik.L
-                    - MCH-thigh_tweak.L
-                      - thigh_tweak.L
-                    - DEF-thigh.L
-                      - DEF-thigh.L.001
-                        - DEF-shin.L
-                          - DEF-shin.L.001
-                            - DEF-foot.L
-                              - DEF-toe.L
-                    - thigh_parent.R
-                    - MCH-thigh_parent.R
-                      - thigh_fk.R
-                        - shin_fk.R
-                          - MCH-foot_fk.R
-                            - foot_fk.R
-                              - MCH-toe_fk.R
-                                - toe_fk.R
-                      - MCH-thigh_ik_swing.R
-                        - thigh_ik.R
-                          - MCH-shin_ik.R
-                    - MCH-thigh_tweak.R
-                      - thigh_tweak.R
-                    - DEF-thigh.R
-                      - DEF-thigh.R.001
-                        - DEF-shin.R
-                          - DEF-shin.R.001
-                            - DEF-foot.R
-                              - DEF-toe.R
-                - tweak_spine.001
-                  - ORG-spine.001
-                - MCH-WGT-hips
-        - MCH-spine.002
-          - spine_fk.002
-            - MCH-pivot
-              - tweak_spine.002
-                - ORG-spine.002
-            - MCH-spine.003
-              - spine_fk.003
-                - ORG-spine.004
-                  - ORG-spine.005
-                    - ORG-spine.006
-                - MCH-ROT-neck
-                  - neck
-                    - MCH-ROT-head
-                      - head
-                    - tweak_spine.004
-                    - MCH-STR-neck
-                      - MCH-spine.005
-                        - tweak_spine.005
-                - tweak_spine.003
-                  - ORG-spine.003
-                    - ORG-shoulder.L
-                      - ORG-upper_arm.L
-                        - ORG-forearm.L
-                          - ORG-hand.L
-                            - MCH-hand_tweak.L
-                              - hand_tweak.L
-                          - MCH-forearm_tweak.L
-                            - forearm_tweak.L
-                          - MCH-forearm_tweak.L.001
-                            - forearm_tweak.L.001
-                        - MCH-upper_arm_parent_widget.L
-                        - MCH-upper_arm_tweak.L.001
-                          - upper_arm_tweak.L.001
-                      - DEF-shoulder.L
-                      - upper_arm_parent.L
-                      - MCH-upper_arm_parent.L
-                        - upper_arm_fk.L
-                          - forearm_fk.L
-                            - MCH-hand_fk.L
-                              - hand_fk.L
-                        - MCH-upper_arm_ik_swing.L
-                          - upper_arm_ik.L
-                            - MCH-forearm_ik.L
-                      - MCH-upper_arm_tweak.L
-                        - upper_arm_tweak.L
-                      - DEF-upper_arm.L
-                        - DEF-upper_arm.L.001
-                          - DEF-forearm.L
-                            - DEF-forearm.L.001
-                              - DEF-hand.L
-                    - ORG-shoulder.R
-                      - ORG-upper_arm.R
-                        - ORG-forearm.R
-                          - ORG-hand.R
-                            - MCH-hand_tweak.R
-                              - hand_tweak.R
-                          - MCH-forearm_tweak.R
-                            - forearm_tweak.R
-                          - MCH-forearm_tweak.R.001
-                            - forearm_tweak.R.001
-                        - MCH-upper_arm_parent_widget.R
-                        - MCH-upper_arm_tweak.R.001
-                          - upper_arm_tweak.R.001
-                      - DEF-shoulder.R
-                      - upper_arm_parent.R
-                      - MCH-upper_arm_parent.R
-                        - upper_arm_fk.R
-                          - forearm_fk.R
-                            - MCH-hand_fk.R
-                              - hand_fk.R
-                        - MCH-upper_arm_ik_swing.R
-                          - upper_arm_ik.R
-                            - MCH-forearm_ik.R
-                      - MCH-upper_arm_tweak.R
-                        - upper_arm_tweak.R
-                      - DEF-upper_arm.R
-                        - DEF-upper_arm.R.001
-                          - DEF-forearm.R
-                            - DEF-forearm.R.001
-                              - DEF-hand.R
-                    - shoulder.L
-                    - shoulder.R
-                - MCH-WGT-chest
-    - MCH-hand_ik.parent.L
-      - hand_ik.L
-        - MCH-upper_arm_ik_target.L
-    - MCH-upper_arm_ik_target.parent.L
-      - upper_arm_ik_target.L
-    - MCH-hand_ik.parent.R
-      - hand_ik.R
-        - MCH-upper_arm_ik_target.R
-    - MCH-upper_arm_ik_target.parent.R
-      - upper_arm_ik_target.R
-    - MCH-foot_ik.parent.L
-      - foot_ik.L
-        - foot_spin_ik.L
-          - foot_heel_ik.L
-          - MCH-heel.02_rock2.L
-            - MCH-heel.02_rock1.L
-              - MCH-heel.02_roll2.L
-                - MCH-heel.02_roll1.L
-                  - MCH-foot_roll.L
-                    - MCH-thigh_ik_target.L
-                      - MCH-toe_ik_parent.L
-                        - toe_ik.L
-    - MCH-thigh_ik_target.parent.L
-      - thigh_ik_target.L
-    - MCH-foot_ik.parent.R
-      - foot_ik.R
-        - foot_spin_ik.R
-          - foot_heel_ik.R
-          - MCH-heel.02_rock2.R
-            - MCH-heel.02_rock1.R
-              - MCH-heel.02_roll2.R
-                - MCH-heel.02_roll1.R
-                  - MCH-foot_roll.R
-                    - MCH-thigh_ik_target.R
-                      - MCH-toe_ik_parent.R
-                        - toe_ik.R
-    - MCH-thigh_ik_target.parent.R
-      - thigh_ik_target.R
-
-============================================================
-END OF REPORT
-============================================================
-```
-
----
-
-
-
+Only the `DEF-*` bones drive the mesh; the rest are filtered or down-weighted in
+later stages (see [[Skeleton Classification Rules]] §3, §5).

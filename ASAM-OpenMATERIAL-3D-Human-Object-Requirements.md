@@ -169,14 +169,29 @@ The following are required for compliance:
 - Left/Right full leg chains
 - `Body_<Name>`
 
-### 5.2 Optional Components
+### 5.2 Spec-Optional Skeleton Subdivisions
 
-The following are optional but recommended:
+The spec's illustrative diagrams collapse some extremities, but its normative
+**tables** define these subdivisions explicitly:
 
 - `Eye_Left`, `Eye_Right`
 - `Full_Fingers_Left`, `Full_Fingers_Right`
 - `Full_Thumb_Left`, `Full_Thumb_Right`
 - `Full_Toes_Left`, `Full_Toes_Right`
+
+> **Open Jaywalker policy: always built.** We treat the normative tables as
+> authoritative and **always produce all 28 core skeleton bones**, including the
+> four pairs above (full §7.3.3 coverage — there are no deferred targets). When a
+> source rig provides no usable bone for one of these, the builder **synthesizes**
+> it (action `create_in_builder`) so the output hierarchy is always complete. See
+> the [[Research Log]] entry on normative-vs-illustrative interpretation and
+> [[Skeleton Classification Rules]] for the 28-target contract.
+
+### 5.3 Optional Object Containers
+
+The following geometry containers are optional and instantiated only when the
+source asset provides the corresponding geometry:
+
 - `Clothing_<Name>`
 - `Hair_<Name>`
 - `Accessories_<Name>`

@@ -67,6 +67,21 @@ One of the main project deliverables is a Blender Python–based automation tool
 
 - Asset analyzer (armature inspector)
 - Rule-based skeleton classifier
-- ASAM node auto-builder
+- ASAM node auto-builder (rig **and** skinned-mesh generation)
 
 This pipeline enables largely automatic and repeatable transformation of human assets from diverse sources into ASAM OpenMATERIAL–compliant humans (rig and skinned mesh), including every character in crowd assets.
+
+### Delivery
+
+The toolkit ships two ways:
+
+- **Installable Blender add-on ("Open Jaywalker").** A 3D-Viewport sidebar panel
+  with a **Run pipeline → plan summary → Build** workflow. Built with
+  `python tools/build_addon.py` into `dist/open_jaywalker-<version>.zip` and
+  installed via Blender's *Preferences ▸ Add-ons ▸ Install…* (install the built
+  zip, not the repo `addon/` folder).
+- **Headless entry point** (`src/pipeline/main.py`) for batch / CI runs: inspects,
+  classifies, gates, and builds in one Blender launch, controlled by
+  `OPEN_JAYWALKER_AUTO_BUILD` or a `--build` / `--no-build` argument.
+
+See [[Architecture]] §6 for the add-on and build/install details.

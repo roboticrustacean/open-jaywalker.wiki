@@ -2,7 +2,7 @@
 
 This project aims to develop a **Blender + Python–based automated pipeline** that analyzes and restructures human/pedestrian assets according to **ASAM OpenMATERIAL Human object principles** in a rule-based manner.
 
-The pipeline will automatically classify skeleton structures, programmatically construct the ASAM node hierarchy, and normalize joint/limb semantics in alignment with behavior models (locomotion, joint DOF, gait cycle). This will prepare assets for direct integration into behavior models and simulation environments.
+The pipeline will automatically classify skeleton structures, programmatically construct the ASAM OpenMATERIAL node hierarchy, and produce correct, self-consistent compliant humans (rig **and** skinned mesh). These assets are then ready for consumption by downstream OpenX simulation tooling.
 
 The primary objective is to replace manual asset fixing with a **principle-based, repeatable, and scalable automation system**.
 
@@ -20,7 +20,7 @@ In the first phase, the following standards and documentation will be studied in
   https://www.asam.net/standards/detail/openscenario/v200/  
   https://www.asam.net/standards/detail/osi/
 
-The goal of this phase is to extract the required node structures and naming conventions for the human object, clarify skeleton and articulated part requirements, and identify structural assumptions necessary for behavior model integration.
+The goal of this phase is to extract the required node structures and naming conventions for the human object, clarify skeleton and articulated part requirements, and identify structural assumptions necessary for downstream simulation integration (OpenX).
 
 ---
 
@@ -49,39 +49,24 @@ Following classification, the ASAM OpenMATERIAL Human node hierarchy will be pro
 
 ---
 
-## Phase 4 – Behavior-Aware Normalization (Locomotion, Joint DOF, Gait)
+## Scope Boundary – Out of Scope (Downstream OpenX)
 
-The skeleton will be normalized to be behavior-model–ready:
+Open Jaywalker's responsibility ends at producing correct, self-consistent ASAM OpenMATERIAL-compliant humans. The following are **explicitly out of scope** — they are the responsibility of the downstream OpenX simulation tooling that consumes these assets:
 
-- Automatic DOF assignment based on joint semantic class (e.g., knee = hinge, hip = ball joint)
-- Axis alignment and motion limit assignment using Blender constraints
-- Detection of leg chains and extraction of left/right phase relationships for gait cycles
-- Standardization of pelvis/root reference for root motion and locomotion
+- Behaviour-aware normalization, joint DOF / motion-limit assignment, and gait-cycle modelling
+- Locomotion and root-motion behaviour
+- Pedestrian–vehicle interaction and scenario authoring (e.g. road crossing, yielding, hesitation)
 
-These parameters will enable the generation of different pedestrian types (e.g., elderly, agile, child) and allow assets to be directly connected to OpenSCENARIO/OSI-based pedestrian behavior models.
-
----
-
-## Phase 5 – Pedestrian–Vehicle Interaction and Edge Case Behaviors
-
-The project will also include test scenarios to evaluate interactions between pipeline-generated pedestrian assets and vehicles, such as:
-
-- Road crossing behavior
-- Waiting at crosswalks and yielding to vehicles
-- Hesitation or retreat when vehicles approach
-- Unusual or edge case behaviors (sudden running, indecision, direction changes, etc.)
-
-These scenarios will be defined via OpenSCENARIO events that trigger pedestrian behavior models, enabling evaluation of the pipeline not only structurally but also in terms of **behavioral interaction validity**.
+These are driven by **OpenSCENARIO** (scenario/behaviour) and **OSI** (simulation interface) on top of the compliant assets this pipeline emits. Phase 1's research records the interface assumptions at that boundary (see [[Standards and Compliance]]); the pipeline itself does not implement them.
 
 ---
 
-## Phase 6 – Automation and Repeatability
+## Phase 4 – Automation and Repeatability
 
-One of the main project deliverables will be a Blender Python–based automation toolkit consisting of:
+One of the main project deliverables is a Blender Python–based automation toolkit consisting of:
 
-- Asset analyzer
+- Asset analyzer (armature inspector)
 - Rule-based skeleton classifier
 - ASAM node auto-builder
-- Behavior-ready skeleton normalizer
 
-This pipeline will enable largely automatic and repeatable transformation of human assets from diverse sources into ASAM OpenMATERIAL–compliant, behavior-ready pedestrian assets.
+This pipeline enables largely automatic and repeatable transformation of human assets from diverse sources into ASAM OpenMATERIAL–compliant humans (rig and skinned mesh), including every character in crowd assets.

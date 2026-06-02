@@ -21,13 +21,11 @@
 
 - [Architecture](Architecture)
 - [Skeleton Classification Rules](Skeleton-Classification-Rules)
-- [Behavior Modeling and Gait](Behavior-Modeling-and-Gait)
 
 ---
 
 ## 🧪 Experiments & Evaluation
 
-- [Pedestrian–Vehicle Interaction Scenarios](Pedestrian–Vehicle-Interaction-Scenarios)
 - [Test Cases & Results](Test-Cases-&-Results)
 
 ---
@@ -36,7 +34,7 @@
 
 - [Research Log](Research-Log)
 - [Glossary & Conventions](Glossary-and-Conventions)
-- [Issue Tracking](Issues-and-Milestones)
+- [Issue Tracking](https://github.com/roboticrustacean/open-jaywalker/issues)
 
 ---
 

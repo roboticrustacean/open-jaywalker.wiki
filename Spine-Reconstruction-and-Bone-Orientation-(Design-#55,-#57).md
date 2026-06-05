@@ -71,9 +71,12 @@ custom parts shall adhere to the specified structure principle") but is **silent
 extras may be inserted *between* core bones in the hierarchy.
 
 **Decision: span, do not insert.** Reconstruct the central chain so each bone's **tail reaches
-its child's head** (`Lower_Spine→Upper_Spine.head`, `Upper_Spine→Neck.head`,
-`Neck→Head.head`; `Head` extends up by its default length). Keep each **head on the real
-source joint**. Hip is excluded (already upright; has special resolution paths).
+its child's head** (`Hip→Lower_Spine.head`, `Lower_Spine→Upper_Spine.head`,
+`Upper_Spine→Neck.head`, `Neck→Head.head`; `Head` extends up by its default length). Keep
+each **head on the real source joint**. Hip is included for full `Root→Hip→Lower_Spine`
+continuity — a no-op for the centered-pelvis path (which already snaps Hip's tail to
+Lower_Spine's head) and tail-only, so pelvis/leg joints and the special resolution paths
+(centered pelvis pair, spine-root pivot reconcile) stay intact.
 
 | Option | Verdict |
 |--------|---------|

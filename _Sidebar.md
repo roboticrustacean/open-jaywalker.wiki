@@ -21,6 +21,7 @@
 
 - [Architecture](Architecture)
 - [Skeleton Classification Rules](Skeleton-Classification-Rules)
+- [Spine Reconstruction and Bone Orientation (Design #55, #57)](Spine-Reconstruction-and-Bone-Orientation-(Design-#55,-#57))
 
 ---
 

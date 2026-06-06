@@ -86,6 +86,13 @@ the OpenSCENARIO layer** that consumes these assets. Phase 1 research records th
 interface assumptions at that boundary; the pipeline itself does not implement
 them.
 
+Note also that OpenSCENARIO does **not** define a 3D model container — a scenario
+references an entity's model by name/property and leaves the file format to the
+consuming simulator. For a worked example of taking the pipeline's canonical `.glb`
+into [esmini](https://github.com/eclipse/esmini) (which renders via OpenSceneGraph
+and ingests `.osgb`), see
+[[Using Outputs in esmini / OpenSCENARIO|Using-Outputs-in-esmini-and-OpenSCENARIO]].
+
 ---
 
 ## Open Simulation Interface (OSI) Context

@@ -87,7 +87,8 @@ the ASAM hierarchy. The builder deterministically synthesizes missing extremitie
 
 > **Single-character invariant.** A normal single-character asset is built
 > byte-for-byte the same whether or not the crowd path exists; crowd fan-out only
-> triggers when ≥ 2 distinct character prefixes are detected. This is guarded by
+> triggers when ≥ 2 distinct characters are detected (by namespace prefix,
+> hierarchy connectivity, or spatial clustering). This is guarded by
 > a comprehensive suite of **390 automated regression tests**.
 
 ---

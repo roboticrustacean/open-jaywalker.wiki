@@ -246,18 +246,30 @@ A **crowd asset** packs many characters into one armature (e.g. 66 characters /
 1717 bones under a shared `_rootJoint`). `segmentation.py` decomposes the
 selected primary armature into one plan per character.
 
-1. **Prefix detection** — each bone name carries a per-character prefix of
-   letters + digits (e.g. `Female000`); `derive_character_prefix` extracts it,
+Segmentation combines three complementary signals rather than relying on names
+alone, so it degrades gracefully when a convention provides no usable namespace.
+
+1. **Prefix detection** — when bone names carry a per-character prefix of
+   letters + digits (e.g. `Female000`), `derive_character_prefix` extracts it and
    `strip_character_prefix` removes the namespace, prefix, and trailing `_<id>`
-   to reveal the role token (`Female000Pelvis_093` → `Pelvis`).
-2. **Grouping & validation** — bones group by prefix; a group needs at least
-   `MIN_CHARACTER_BONES` (5) and is checked for being a single connected subtree
-   (disconnected groups are still built but flagged `character_disconnected`).
-3. **Per-character views** — each group becomes a prefix-stripped `ArmatureInput`
+   to reveal the role token (`Female000Pelvis_093` → `Pelvis`). Bones group by
+   prefix; a group needs at least `MIN_CHARACTER_BONES` (5).
+2. **Graph connectivity** — bones with no usable prefix are segmented by
+   hierarchy connected components (parent/child adjacency), so a character can be
+   recovered from structure alone when names give nothing. Each component of at
+   least `MIN_CHARACTER_BONES` becomes a character keyed by its root bone.
+3. **Spatial clustering** — character groups whose bone centroids fall within a
+   proximity threshold (and whose prefixes do not conflict) are merged. This
+   reunites limbs that are disconnected in the bone hierarchy, as happens in
+   constraint-driven deform rigs. Small leftover fragments (“strays”) are merged
+   into the nearest character unless they bridge two characters, in which case
+   they are treated as shared bones. Groups are still validated for connectivity
+   and flagged `character_disconnected` when not a single connected subtree.
+4. **Per-character views** — each group becomes a prefix-stripped `ArmatureInput`
    and is run through the *same* `classify_armature` path, so every character
    gets the full mapping, root resolution, and placement metadata, derived from
    its **own** bones (no cross-character mixing).
-4. **Mesh assignment** — each mesh is assigned to the character that owns the
+5. **Mesh assignment** — each mesh is assigned to the character that owns the
    majority of its weighted vertices; meshes that can't be attributed are listed
    as `unassigned_meshes`.
 
@@ -267,7 +279,7 @@ The result adds a `characters` array to both `classifier_report.json` and
 `unassigned_meshes`).
 
 > **Single-character guarantee.** Fan-out triggers only when ≥ 2 distinct
-> character prefixes are accepted. A normal single rig — even one whose bones all
+> character groups are accepted. A normal single rig — even one whose bones all
 > share one prefix — yields exactly one group and flows through the unchanged
 > flat report path, so single-character output is unaffected.
 

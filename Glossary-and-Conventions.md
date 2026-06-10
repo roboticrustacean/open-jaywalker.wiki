@@ -120,6 +120,15 @@ Simulation Interface) defines communication between simulation components. Both
 consume Open Jaywalker output; neither is implemented here. See
 [[Standards and Compliance]].
 
+### esmini
+An OpenSCENARIO-compatible simulator built on OpenSceneGraph, used to validate the interoperability and loadability of the pipeline's generated assets.
+
+### glTF
+The standard 3D transmission format used as the initial export artifact from the pipeline.
+
+### .osgb
+The OpenSceneGraph binary format. Since stock OpenSceneGraph cannot read glTF directly, the pipeline includes a deterministic conversion step (`glb_to_osgb`) to bridge the ASAM ecosystem to OpenX simulators.
+
 ---
 
 # 4. Pipeline Components
@@ -151,6 +160,9 @@ channel weights depend on the rig's name quality.
 The ordered tiebreaker that picks the **primary armature** to build from,
 prioritizing mesh binding and skin-weight evidence over names.
 
+### Binding Decisive Primary Armature
+The specific armature selected by the classifier because it possesses the strongest skin-weight evidence (it actually deforms the meshes). This ensures the pipeline builds from the true skeleton rather than a non-deforming control rig.
+
 ### Mesh Binding
 The recorded relationship between meshes and an armature (parent / armature
 modifier / both), with vertex-group names and weighted-vertex counts — the basis
@@ -172,6 +184,9 @@ Crowd assets add a top-level `characters` array to the first two. See
 ### Grp_Root
 The empty object at the root of each generated ASAM human's collection; parents
 the generated `Armature_<Name>`.
+
+### ASAM Geometry Containers
+The standardized structure enclosing the asset. Specifically, the generated container holds the `Grp_Root`, the generated `Armature_<Name>`, and the duplicated, rebound meshes (like `Body_<Name>`) as siblings.
 
 ### Build Plan Actions
 `actions.rename` (existing bones renamed to core targets) and `actions.create`

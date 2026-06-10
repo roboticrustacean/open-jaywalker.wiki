@@ -20,7 +20,7 @@ The automated suite runs in any Python environment (no Blender required):
 python -m unittest discover tests
 ```
 
-**Current status: 255 tests, all passing.** Green is the gate before any merge.
+**Current status: 390 tests, all passing.** Green is the gate before any merge.
 
 ---
 
@@ -40,7 +40,10 @@ shipped contract.
 | `test_pipeline_workflow.py` | The full inspect → classify → confirm → build orchestration. |
 | `test_plan_summary.py` | The plan summary shown in the add-on panel and console. |
 | `test_build_addon.py` | The add-on packaging script (`tools/build_addon.py`) → installable zip. |
+| `test_addon_dev_reload.py` | Add-on hot-reload and module lifecycle state. |
+| `test_addon_interface.py` | Add-on panel, user interface, and operator state. |
 | `test_pipeline_paths.py` | Output-root resolution and required-input checks. |
+| `test_glb_to_osgb.py` | Interop glTF-to-OSGB conversion for esmini OpenSCENARIO integration. |
 
 ### Load-bearing guarantees
 
@@ -87,6 +90,14 @@ produced by the live inspector from a real scene.
 | :--- | :--- |
 | `openmatexamplehuman` | The canonical ASAM OpenMATERIAL example human (28 bones, clean hierarchy) — the compliance reference. |
 | `LowPolyCharacter4` | A real Rigify asset (metarig + 217-bone generated control rig) — the realistic, control-bone-heavy case. |
+| `remy_mixamo` | A Mixamo character exercising convention auto-detection and ambiguity reporting. |
+| `1000idles` | A 3ds Max Populate crowd containing 66 characters in a single armature, used to validate crowd decomposition. |
+
+---
+
+## 5. Downstream OpenX validation (esmini)
+
+To confirm that generated assets are usable beyond Blender, the exported `.glb` files are validated in **esmini**, an OpenSCENARIO-compatible simulator built on OpenSceneGraph. The pipeline includes an intermediate conversion helper (`glb_to_osgb`) to bridge glTF output to `.osgb` format, ensuring loadability and interoperability without parse errors in downstream OpenX tooling.
 
 The historical inspector logs for these two fixtures are preserved in the
 [appendix](#appendix-historical-inspector-logs) below.

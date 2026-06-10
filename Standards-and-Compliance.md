@@ -33,11 +33,7 @@ A compliant human consists of:
 - A skinned mesh that **deforms correctly** on that rig, with vertex groups named
   to match the ASAM bone names.
 
-Open Jaywalker builds **all 28 core targets**. The spec's tables (normative) define
-the hand/foot subdivisions — eyes, fingers, thumbs, toes — explicitly; the
-collapsed forms in the spec's illustrative diagrams are treated as simplifications
-(see the [[Research Log]] reasoning). Targets with no usable source bone are
-synthesized by the builder so the output hierarchy is always complete.
+Open Jaywalker builds **all 28 core targets**. The ASAM OpenMATERIAL standard deliberately specifies a **"mitten-style" hand hierarchy** (`Full_Fingers`, `Full_Thumb`) rather than individual digits; the collapsed forms in the spec's illustrative diagrams are treated as simplifications (see the [[Research Log]] reasoning). Currently, targets with no usable source bone are **naively synthesized** by the builder so the output hierarchy is always complete. However, this is a recognized limitation: future work aims to implement an **intelligent finger collapse** path that maps fully articulated source hands onto the ASAM mitten targets using the real middle finger, rather than naively synthesizing inert targets.
 
 ---
 

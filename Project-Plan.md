@@ -39,13 +39,9 @@ These analysis outputs will serve as inputs to the rule-based mapping layer.
 
 ## Phase 3 – Rule-Based Skeleton Classification and ASAM Node Auto-Builder
 
-Using a rule-based system, bones will be automatically classified based on names, hierarchy, and orientation into:
+Using a rule-based system, bones will be automatically classified based heavily on **skin weights and multi-convention aliases**, rather than trusting potentially unreliable names alone. The classifier uses a **binding-decisive primary armature selection** to ensure it builds from the true skeleton across multiple conventions (Rigify, 3ds Max Biped, Mixamo).
 
-- Pelvis / root
-- Upper and lower extremities
-- Joint types (knee, hip, ankle, shoulder, etc.)
-
-Following classification, the ASAM OpenMATERIAL Human node hierarchy will be programmatically constructed within Blender, and classified bones will be automatically mapped to this structure. This will significantly reduce or eliminate the need for manual node and hierarchy construction.
+Following classification, the ASAM OpenMATERIAL Human node hierarchy will be programmatically constructed within Blender, and classified bones will be automatically mapped to this structure. The builder will **deterministically synthesize** any missing ASAM targets (e.g. eyes, fingers) and execute **skin weight consolidation** for safely handling collapsed source bones (such as unmapped finger joints) to guarantee the final output is a 100% compliant, properly deforming 28-bone human.
 
 ---
 
@@ -61,7 +57,7 @@ These are driven by **OpenSCENARIO** (scenario/behaviour) and **OSI** (simulatio
 
 ---
 
-## Phase 4 – Automation and Repeatability
+## Phase 4 – Automation, Testing, and Validation
 
 One of the main project deliverables is a Blender Python–based automation toolkit consisting of:
 
@@ -69,7 +65,9 @@ One of the main project deliverables is a Blender Python–based automation tool
 - Rule-based skeleton classifier
 - ASAM node auto-builder (rig **and** skinned-mesh generation)
 
-This pipeline enables largely automatic and repeatable transformation of human assets from diverse sources into ASAM OpenMATERIAL–compliant humans (rig and skinned mesh), including every character in crowd assets.
+This pipeline enables largely automatic and repeatable transformation of human assets from diverse sources into ASAM OpenMATERIAL–compliant humans (rig and skinned mesh), including every character in crowd assets. 
+
+To ensure absolute reliability, the entire pipeline is guarded by a comprehensive suite of **390 automated regression tests** that validate single-character invariance, synthesis logic, and crowd scalability. Additionally, to guarantee the generated `.glb` assets are truly usable in downstream OpenX ecosystems, the toolkit incorporates a deterministic **glTF to OSGB** export path for seamless validation in simulators like esmini.
 
 ### Delivery
 

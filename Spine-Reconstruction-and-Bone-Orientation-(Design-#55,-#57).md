@@ -48,6 +48,14 @@ is unchanged.
 both as `direct_map` from real source geometry. Intermediate segments become preserved extras
 (non-core), never inserted into the core chain.
 
+## 1b. Single-segment spine → two ASAM spine bones
+
+**Problem.** Some simple rigs (like Mixamo) provide only a single spine bone, but the ASAM core hierarchy explicitly requires both `Lower_Spine` and `Upper_Spine`. The builder cannot leave a required target unmapped.
+
+**Decision.** When the classifier detects that a single source bone maps to the entire spine span, it assigns the `split_in_builder` action. The builder then geometrically splits this lone bone at its midpoint, mapping the lower half to `Lower_Spine` and the upper half to `Upper_Spine`. 
+
+**Result.** A single-spine rig is fully and correctly mapped to the 28-target ASAM skeleton without introducing new, inert synthesized bones for the missing spine target. The split perfectly replicates the original bone's combined length and orientation.
+
 ## 2. Bone orientation (roll)
 
 **Problem.** The builder set bone head/tail but never roll, so every generated bone used
@@ -102,7 +110,7 @@ the static skinned result is unchanged. Animation semantics change, but rig/skel
 
 - Issues: [#55](https://github.com/roboticrustacean/open-jaywalker/issues/55) (spine demotion
   + roll), [#56](https://github.com/roboticrustacean/open-jaywalker/issues/56) (single-spine
-  split — deferred), [#57](https://github.com/roboticrustacean/open-jaywalker/issues/57)
+  split — implemented), [#57](https://github.com/roboticrustacean/open-jaywalker/issues/57)
   (spanning decision).
 - ASAM OpenMATERIAL 3D human geometry:
   https://asam-ev.github.io/OpenMATERIAL-3D/asamopenmaterial/latest/specification/07_geometry/object-human/human-index.html

@@ -82,6 +82,7 @@ Each bone follows a consistent local orientation convention (with exceptions for
 - The **local Y-axis** aligns with the longitudinal direction of the bone (from parent toward child).
 - The **local X-axis** typically points forward relative to the character.
 - The local axes remain consistent regardless of whether the bone extends upward, forward, or laterally.
+- **Mitten-style Placement:** For `Full_Fingers` targets, the standard explicitly states that the middle finger's position and length must be used to place the bone correctly.
 
 ---
 
@@ -181,11 +182,7 @@ The spec's illustrative diagrams collapse some extremities, but its normative
 
 > **Open Jaywalker policy: always built.** We treat the normative tables as
 > authoritative and **always produce all 28 core skeleton bones**, including the
-> four pairs above (full §7.3.3 coverage — there are no deferred targets). When a
-> source rig provides no usable bone for one of these, the builder **synthesizes**
-> it (action `create_in_builder`) so the output hierarchy is always complete. See
-> the [[Research Log]] entry on normative-vs-illustrative interpretation and
-> [[Skeleton Classification Rules]] for the 28-target contract.
+> four pairs above (full §7.3.3 coverage — there are no deferred targets). The ASAM OpenMATERIAL standard deliberately specifies this **"mitten-style" hand hierarchy** (`Full_Fingers`, `Full_Thumb`) rather than individual digits. Currently, when a source rig provides no usable bone for one of these, the builder **naively synthesizes** it (action `create_in_builder`), leaving real fingers as unmapped extra bones. Future work plans an **intelligent finger collapse** path to properly map fully articulated source hands onto the ASAM mitten targets using the real middle finger, ensuring the output hierarchy is always robust and complete. See the [[Research Log]] entry on normative-vs-illustrative interpretation and [[Skeleton Classification Rules]] for the 28-target contract.
 
 ### 5.3 Optional Object Containers
 

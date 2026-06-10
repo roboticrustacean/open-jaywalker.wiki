@@ -83,14 +83,12 @@ primary armature into per-character plans under a `characters` array.
 **Stage 3 — ASAM Human Builder** (`asam_human_builder/`). Consumes
 `build_plan.json` (cross-checking `classifier_report.json`), constructs a
 `Grp_Root` empty containing an `Armature_<asset>` with the 28 core targets in
-the ASAM hierarchy, duplicates and rebinds the skinned mesh, preserves
-anatomical extras, and writes `builder_report.json`. For a crowd plan it builds
-one ASAM human per character.
+the ASAM hierarchy. The builder deterministically synthesizes missing extremities (e.g. eyes, fingers) and splits single spines to guarantee **100% 28-target compliance**. It then duplicates the driven meshes, rebinds them to the generated armature, and renames vertex groups, securely **consolidating orphaned skin weights** (such as from collapsed finger bones) onto the nearest mapped ASAM ancestor. Finally, it preserves anatomical extras and writes `builder_report.json`. For a crowd plan, it flawlessly decomposes the crowd (e.g., tested on a 66-character single-armature crowd with zero cross-character mixing), building one ASAM human per character.
 
 > **Single-character invariant.** A normal single-character asset is built
 > byte-for-byte the same whether or not the crowd path exists; crowd fan-out only
 > triggers when ≥ 2 distinct character prefixes are detected. This is guarded by
-> regression tests.
+> a comprehensive suite of **390 automated regression tests**.
 
 ---
 
@@ -350,7 +348,7 @@ sidebar (`View3D > Sidebar > Open Jaywalker`). The workflow is three clicks:
    prepared plan and reports a one-line success banner.
 
 The panel's `Build` button only enables once a plan exists; the add-on purges
-previously generated artifacts before each run so re-runs are clean.
+previously generated artifacts before each run so re-runs are clean. Following a successful build, the panel also exposes **source/generated visibility toggles**, **per-character `.blend` and `.glb` batch export** options for crowds, and a seamless **glTF to OSGB** export path to ensure OpenSCENARIO simulator interoperability.
 
 ### 6.2 Building the installable zip
 

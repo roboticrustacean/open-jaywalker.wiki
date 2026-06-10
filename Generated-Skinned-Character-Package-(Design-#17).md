@@ -1,6 +1,6 @@
 ## Problem
 
-The pipeline creates a separate ASAM armature and preserves the source rig, but the exportable result is not yet a **deformable, skinning-consistent** character in the OpenMATERIAL sense: meshes stay bound to the **source** skeleton, and vertex groups still use **source** bone names. Simulation scope sits elsewhere; this project should still produce an off-the-shelf style asset that is structurally and skinning-wise usable as an **OpenMATERIAL-oriented** output.
+The pipeline creates a separate ASAM armature and preserves the source rig. To ensure the exportable result is a **deformable, skinning-consistent** character in the OpenMATERIAL sense, the ASAM human builder duplicates the driven meshes, rebinds them to the new generated armature, and renames vertex groups to match the ASAM bone names. Simulation scope sits elsewhere; this project produces an off-the-shelf style asset that is structurally and skinning-wise usable as an **OpenMATERIAL-oriented** output.
 
 ## Goals
 
@@ -27,9 +27,9 @@ flowchart LR
 
 **Evidence layer:** Extend inspector output with machine-readable **per-mesh** binding: how each mesh is driven by the **exported** armature, vertex group names, optional weight summaries, and material slot identifiers. **Binding data lives at the top level** of the same `{armature}_all.json` and `{armature}_filtered.json` objects (sibling to `placement_metadata`, not nested inside it), so downstream tools can grep and version a stable contract without walking nested placement data.
 
-**Build layer (future issues):** For the classifier’s **recommended** source armature, **duplicate** only meshes that are **driven** by that armature; place copies under the **generated** collection; **retarget** the Armature modifier to the new `Armature_*` object. Source meshes and source armature remain unchanged.
+**Build layer:** For the classifier’s **recommended** source armature, the builder **duplicates** only meshes that are **driven** by that armature; places copies under the **generated** collection; and **retargets** the Armature modifier to the new `Armature_*` object. Source meshes and source armature remain unchanged.
 
-**Remap layer (future issues):** For each ASAM **deform** bone, use **build_plan** / classifier mapping `source_bone` → **target** name: copy or merge weights from source vertex group(s) into ASAM-named groups on the **duplicate**; log unmapped or ambiguous groups. Blender deforms by **vertex group name** matching **bone** names; renaming groups to ASAM names is required for correct deformation on the new rig.
+**Remap layer:** For each ASAM **deform** bone, the builder uses the **build_plan** / classifier mapping (`source_bone` → **target** name) to copy or merge weights from source vertex group(s) into ASAM-named groups on the **duplicate**. Orphaned weights from collapsed source bones (e.g. unmapped finger joints) are consolidated onto the nearest mapped ASAM ancestor. Because Blender deforms by **vertex group name** matching **bone** names, renaming groups to ASAM names guarantees correct deformation on the new rig.
 
 ## Inspector: placement of binding data in JSON
 
@@ -64,7 +64,7 @@ The following is the **intended** contract for implementers. Exact field names i
 ## Classifier and builder: consumption (contract direction)
 
 - The **classifier** already selects a **recommended** source armature and produces **build_plan** with **source_bone** → **ASAM** target names for **core** mapping. The builder uses that mapping for **remap** and reports.
-- **No change** to classifier/builder **behavior** in the **first** implementation issue beyond **reading** the new `mesh_binding` fields when useful for logging or validation (optional, #18). **Mesh duplication and retarget** (#19) and **weight remap** (#20) **depend** on the driven-mesh rule and optional evidence fields matching this spec.
+- **Mesh duplication and retarget** and **weight remap** depend on the driven-mesh rule and optional evidence fields matching this spec.
 
 ## What “done” means
 

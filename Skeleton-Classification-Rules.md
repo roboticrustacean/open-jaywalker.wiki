@@ -56,9 +56,9 @@ flowchart TD
 | Left leg | `Upper_Leg_Left`, `Lower_Leg_Left`, `Foot_Left`, `Full_Toes_Left` |
 | Right leg | `Upper_Leg_Right`, `Lower_Leg_Right`, `Foot_Right`, `Full_Toes_Right` |
 
-This is full ASAM §7.3.3 coverage — there are no deferred targets
-(`DEFERRED_TARGETS` is empty). The order in `CORE_TARGETS` also defines
-`TARGET_PRIORITY`, used to break ties when two targets contend for one bone.
+This is full ASAM §7.3.3 coverage — there are no deferred targets (`DEFERRED_TARGETS` is empty). The ASAM OpenMATERIAL standard explicitly defines a **"mitten-style" hand hierarchy** (`Full_Fingers`, `Full_Thumb`), rather than articulating individual digits. Currently, when mapping a fully articulated source hand, the builder **naively synthesizes** these mitten targets from scratch, leaving the real fingers as unmapped extra bones. Future work plans an **intelligent finger collapse** path that correctly uses the real middle finger's position and length to place the `Full_Fingers` target.
+
+The order in `CORE_TARGETS` also defines `TARGET_PRIORITY`, used to break ties when two targets contend for one bone.
 
 ---
 
@@ -175,6 +175,7 @@ real mapping isn't demoted):
 | `direct_map` | High confidence, well-separated → rename source bone to the target. |
 | `alias_map` | Good confidence → rename, recorded as an alias match. |
 | `repair_in_builder` | Mapped, but geometry needs builder repair (e.g. a sided pelvis pair to be centered). |
+| `split_in_builder` | Single bone mapped to two sequential targets → builder splits it geometrically (e.g. splitting a single spine bone into `Lower_Spine` and `Upper_Spine`). |
 | `create_in_builder` | No real source bone → builder synthesizes it (e.g. missing eyes/toes). |
 | `review` | Genuinely ambiguous/contested → flag for human review. |
 

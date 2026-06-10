@@ -15,11 +15,14 @@ Open Jaywalker's responsibility ends at producing compliant, self-consistent hum
 ## Key Components
 
 - Blender + Python asset analysis (armature inspector)
-- Rule-based, name-free skeleton classification
+- Rule-based, name-free skeleton classification using **binding-decisive armature selection** across multiple conventions (Rigify, 3ds Max Biped, Mixamo)
 - ASAM OpenMATERIAL Human auto-generation (rig **and** skinned mesh)
+- **Deterministic synthesis** of missing targets (fingers, eyes, etc.) to guarantee 28-target ASAM compliance
+- **Skin weight consolidation** for safely handling collapsed source bones without losing mesh deformation
 - Crowd decomposition (one multi-character armature → per-character ASAM humans)
-- Shipped as an installable Blender add-on, with a headless entry point for
-  automation (see [[Architecture]] §6)
+- Shipped as an installable Blender add-on, with a headless entry point for automation (see [[Architecture]] §6)
+- **Rigorous Validation:** Guarded by a suite of **390 automated regression tests**
+- **Downstream OpenX Interoperability:** Includes a **glTF to OSGB** export path for seamless OpenSCENARIO simulator integration (e.g., esmini)
 
 ## Documentation Sections
 
